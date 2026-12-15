@@ -1,5 +1,7 @@
 # KnowledgeHub
 
+[![build](https://github.com/avshaheen/KnowledgeHub/actions/workflows/ci.yml/badge.svg)](https://github.com/avshaheen/KnowledgeHub/actions/workflows/ci.yml)
+
 An internal knowledge assistant for **Northstar Tech**, a made-up company. Employees log in and ask questions about company documents such as policies, handbooks and runbooks. Answers cite their sources and come **only from documents that employee is allowed to see**.
 
 It uses the same stack and the same 3-project layout as Chat with PDF, plus the three things a real company assistant needs:
