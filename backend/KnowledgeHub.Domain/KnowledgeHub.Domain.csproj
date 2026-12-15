@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain = the database entities. No business services, no EF Core. -->
+  <ItemGroup>
+    <!-- Only for the "Vector" type used by DocumentChunk.Embedding -->
+    <PackageReference Include="Pgvector" />
+  </ItemGroup>
+
+</Project>

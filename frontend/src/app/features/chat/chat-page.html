@@ -1,0 +1,92 @@
+<div class="layout">
+  <aside class="sidebar">
+    <button type="button" class="btn btn-primary" (click)="newChat()">+ New chat</button>
+
+    <nav class="conversation-list" aria-label="Conversations">
+      @for (conversation of conversations(); track conversation.id) {
+        <div class="conversation" [class.active]="conversation.id === activeId()">
+          <a [routerLink]="[]" [queryParams]="{ c: conversation.id }">
+            <span class="title">{{ conversation.title }}</span>
+            <span class="time muted">{{ formatRelative(conversation.updatedAt) }}</span>
+          </a>
+          <button type="button" class="btn-icon" title="Delete" aria-label="Delete" (click)="remove(conversation)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg>
+          </button>
+        </div>
+      } @empty {
+        <p class="muted empty">No conversations yet.</p>
+      }
+    </nav>
+  </aside>
+
+  <section class="chat">
+    <header class="chat-header">
+      <h2>{{ activeTitle() }}</h2>
+      <span class="muted access-note">
+        @if (auth.isAdmin()) {
+          Searching all documents (admin)
+        } @else {
+          Searching documents for Everyone + {{ auth.user()?.department }}
+        }
+      </span>
+    </header>
+
+    <div class="messages" #scroller>
+      @if (messages().length === 0 && !sending()) {
+        <div class="welcome">
+          <h3>Ask the company knowledge base</h3>
+          <p class="muted">
+            Answers come only from documents you are allowed to see, with numbered sources.
+            Try the salary question as different users to see permissions in action.
+            No documents yet? An admin can add them on the <a routerLink="/documents">Documents</a> page.
+          </p>
+          <div class="examples">
+            @for (example of examples; track example) {
+              <button type="button" class="btn btn-sm" (click)="useExample(example)">{{ example }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (message of messages(); track message.id) {
+        <article class="message" [class.user]="message.role === 'User'">
+          <div class="bubble">
+            <app-message-content [content]="message.content" [citations]="message.citations" (openCitation)="openCitation($event)" />
+          </div>
+          @if (message.citations.length > 0) {
+            <div class="sources">
+              @for (citation of message.citations; track citation.number) {
+                <button type="button" class="source" [title]="citation.snippet" (click)="openCitation(citation)">
+                  <span class="source-number">{{ citation.number }}</span>
+                  {{ citation.fileName }}
+                  @if (citation.pageNumber) {
+                    <span>· p. {{ citation.pageNumber }}</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </article>
+      }
+
+      @if (sending()) {
+        <article class="message">
+          <div class="bubble thinking"><span class="spinner"></span> Searching your documents…</div>
+        </article>
+      }
+    </div>
+
+    <form class="composer" (submit)="$event.preventDefault(); send()">
+      <textarea
+        rows="2"
+        [value]="draft()"
+        (input)="draft.set($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+        placeholder="Ask about policies, processes, onboarding…"
+        aria-label="Your question"
+        maxlength="4000"
+      ></textarea>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSend()">Send</button>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,108 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h2>Documents</h2>
+      <p class="muted">
+        @if (auth.isAdmin()) {
+          You are an admin: you see every document and can upload new ones.
+        } @else {
+          You see documents shared with Everyone and with {{ auth.user()?.department }}. {{ readyCount() }} are ready for questions.
+        }
+      </p>
+    </div>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn" (click)="addSamples()" [disabled]="addingSamples()">
+        @if (addingSamples()) {
+          <span class="spinner"></span> Adding…
+        } @else {
+          Add sample documents
+        }
+      </button>
+    }
+  </header>
+
+  @if (auth.isAdmin()) {
+    <form class="upload card" (submit)="$event.preventDefault(); upload(fileInput)">
+      <label>
+        File (PDF, Word, .txt, .md)
+        <input #fileInput type="file" accept=".pdf,.docx,.txt,.md" (change)="onFileSelected($event)" />
+      </label>
+      <label>
+        Who can see it?
+        <select (change)="uploadDepartment.set($any($event.target).value)">
+          @for (department of departments(); track department) {
+            <option [value]="department" [selected]="department === uploadDepartment()">{{ department }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="!selectedFile() || uploadProgress() !== null">
+        @if (uploadProgress() !== null) {
+          Uploading {{ uploadProgress() }}%
+        } @else {
+          Upload
+        }
+      </button>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="muted"><span class="spinner"></span> Loading…</p>
+  } @else {
+    <table class="card table">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Visible to</th>
+          <th>Status</th>
+          <th>Uploaded</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents(); track doc.id) {
+          <tr>
+            <td>
+              <button type="button" class="link" (click)="open(doc)">{{ doc.fileName }}</button>
+              <div class="muted small">{{ doc.fileType.toUpperCase() }} · {{ formatBytes(doc.sizeBytes) }} · {{ doc.chunkCount }} chunks</div>
+            </td>
+            <td><span class="badge" [class.badge-ready]="doc.department === 'Everyone'">{{ doc.department }}</span></td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-ready]="doc.status === 'Ready'"
+                [class.badge-processing]="doc.status === 'Pending' || doc.status === 'Processing'"
+                [class.badge-failed]="doc.status === 'Failed'"
+                [title]="doc.error ?? ''"
+                >{{ doc.status }}</span
+              >
+              @if (doc.error) {
+                <div class="error small">{{ doc.error }}</div>
+              }
+            </td>
+            <td class="small">
+              {{ formatRelative(doc.createdAt) }}
+              <div class="muted">{{ doc.uploadedBy }}</div>
+            </td>
+            <td class="actions">
+              @if (auth.isAdmin()) {
+                <button type="button" class="btn btn-sm" (click)="reprocess(doc)" [disabled]="doc.status === 'Processing'">Re-process</button>
+                <button type="button" class="btn btn-sm btn-danger" (click)="remove(doc)" [disabled]="doc.status === 'Processing'">Delete</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted empty">
+              No documents yet.
+              @if (auth.isAdmin()) {
+                Click <strong>Add sample documents</strong> to load Northstar Tech's example policies.
+              } @else {
+                Ask an admin to upload some.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

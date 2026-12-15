@@ -1,0 +1,49 @@
+# Try the API without the frontend: in Visual Studio click "Send request" above each request.
+# Run the API first (F5).
+# 1. Run "Log in" and copy the "token" from the answer into @token below.
+# 2. The other requests send it as "Authorization: Bearer ...".
+
+@api = http://localhost:5120
+@token = paste-the-token-here
+@conversationId = 00000000-0000-0000-0000-000000000000
+
+### Is everything running? (no login needed)
+GET {{api}}/api/health
+
+### Without a token -> 401 Unauthorized
+GET {{api}}/api/documents
+
+### Log in as the admin
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@northstar.local", "password": "Password123!" }
+
+### Log in as Omar (Engineering) - try the same questions with his token
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "omar@northstar.local", "password": "Password123!" }
+
+### Who am I?
+GET {{api}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Add the sample company documents (admin only, needs Ollama)
+POST {{api}}/api/documents/samples
+Authorization: Bearer {{token}}
+
+### The documents I may see
+GET {{api}}/api/documents
+Authorization: Bearer {{token}}
+
+### Start a chat (copy the "id" into @conversationId)
+POST {{api}}/api/conversations
+Authorization: Bearer {{token}}
+
+### Ask. As Omar this finds nothing (HR-only document); as Sara or the admin it answers.
+POST {{api}}/api/conversations/{{conversationId}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "content": "What is the salary range for a senior engineer?" }

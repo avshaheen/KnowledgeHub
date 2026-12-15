@@ -1,0 +1,13 @@
+Incident Response Runbook (Engineering)
+
+Severity levels:
+- SEV1: the product is down for all customers. Page the on-call lead immediately and open the #incident channel. Update the status page every 30 minutes.
+- SEV2: a major feature is broken for many customers. Start within 30 minutes.
+- SEV3: a minor bug with a workaround. Create a Jira ticket and fix in normal work.
+
+During an incident:
+1. One person is the incident commander and makes decisions; others investigate.
+2. Write a timeline in the #incident channel as you go.
+3. Roll back first, find the root cause later.
+
+After a SEV1 or SEV2, write a blameless post-mortem within 5 working days and share it at the Friday engineering meeting.

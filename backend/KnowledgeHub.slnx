@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="KnowledgeHub.Domain/KnowledgeHub.Domain.csproj" />
+  <Project Path="KnowledgeHub.DataAccess/KnowledgeHub.DataAccess.csproj" />
+  <Project Path="KnowledgeHub.Application/KnowledgeHub.Application.csproj" />
+</Solution>
